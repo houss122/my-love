@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Valentine?</title>
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      background: linear-gradient(135deg, #ff9a9e, #fad0c4);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: "Segoe UI", sans-serif;
+      overflow: hidden;
+    }
+
+    .card {
+      background: white;
+      padding: 30px 40px;
+      border-radius: 20px;
+      text-align: center;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      max-width: 320px;
+    }
+
+    .heart {
+      font-size: 60px;
+      animation: pulse 1.3s infinite;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.2); }
+      100% { transform: scale(1); }
+    }
+
+    h1 {
+      color: #ff4d6d;
+      margin: 15px 0 20px;
+    }
+
+    p {
+      color: #444;
+      font-size: 18px;
+    }
+
+    button {
+      font-size: 18px;
+      padding: 10px 25px;
+      border-radius: 30px;
+      border: none;
+      cursor: pointer;
+      margin: 10px;
+    }
+
+    #yes {
+      background: #ff4d6d;
+      color: white;
+    }
+
+    #no {
+      background: #ccc;
+    }
+
+  </style>
+</head>
+<body>
+
+  <div class="card" id="card">
+    <div class="heart">❤️</div>
+    <h1>Will you be my Valentine?</h1>
+    <button id="yes">Yes 💖</button>
+    <button id="no">No 🙃</button>
+  </div>
+
+  <script>
+    const yesBtn = document.getElementById("yes");
+    const noBtn = document.getElementById("no");
+    const card = document.getElementById("card");
+
+    // --- Sound setup ---
+    let audioReady = false;
+    let audioCtx;
+
+    function playSound() {
+      if (!audioReady) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        audioReady = true;
+      }
+
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      osc.type = "triangle";
+      osc.frequency.value = 500 + Math.random() * 200;
+      gain.gain.value = 0.1;
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.15);
+    }
+
+    // --- YES button ---
+    yesBtn.addEventListener("click", () => {
+      playSound();
+      card.innerHTML = `
+        <div class="heart">💘</div>
+        <h1>Yay! You said YES 😍</h1>
+        <p>
+          Thank you 💖<br>
+          You make my days brighter,<br>
+          my smile bigger,<br>
+          and my heart so happy 🥰<br><br>
+          Happy Valentine’s ❤️
+        </p>
+      `;
+    });
+
+    // --- NO button ---
+    noBtn.addEventListener("click", () => {
+      playSound();
+      card.innerHTML = `
+        <div class="heart">💌</div>
+        <h1>Really? 😏</h1>
+        <p>
+          The only answer here is YES 💖<br>
+          Try again 😉
+        </p>
+        <button id="yes">Yes 💖</button>
+      `;
+
+      // Reattach YES button after NO
+      document.getElementById("yes").addEventListener("click", () => {
+        playSound();
+        card.innerHTML = `
+          <div class="heart">💘</div>
+          <h1>Yay! You said YES 😍</h1>
+          <p>
+            Thank you 💖<br>
+            You make my days brighter,<br>
+            my smile bigger,<br>
+            and my heart so happy 🥰<br><br>
+            Happy Valentine’s ❤️
+          </p>
+        `;
+      });
+    });
+
+    // --- Any click = sound ---
+    document.addEventListener("click", playSound);
+  </script>
+
+</body>
+</html>
